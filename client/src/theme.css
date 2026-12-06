@@ -1,0 +1,335 @@
+/* Final semantic palette: quiet surfaces, readable foregrounds, emerald actions. */
+body {
+  color: #344039;
+}
+body
+  :is(
+    .muted,
+    .field-hint,
+    .eyebrow,
+    .page-header .muted,
+    .card-header .muted,
+    .table-footer,
+    .back-link,
+    .report-date-note,
+    .search-result-count
+  ) {
+  color: #7d887e;
+}
+body
+  :is(.card-title, .section-heading h2, .profile-summary h2, .dialog-title, .password-card > h1) {
+  color: #2c3d33;
+}
+body
+  :is(
+    .stat-value,
+    .mini-stats strong,
+    .tank-number,
+    .fuel-total > strong,
+    .revenue-headline > strong,
+    .sale-review-total strong,
+    .donut-center > span,
+    .employee-stats .stat-value
+  ) {
+  color: #2c3d32;
+}
+body
+  :is(
+    .stat-heading,
+    .mini-stats .card > span,
+    .overview-heading,
+    .fuel-label,
+    .payment-legend > div,
+    .tank-foot,
+    .tank-foot strong,
+    .transaction-reference,
+    .profile-trigger strong
+  ) {
+  color: #657563;
+}
+body
+  :is(
+    .stat-change > span,
+    .stat-change.neutral,
+    .stat-team-link,
+    .tank-number > span,
+    .fuel-total > span,
+    .fuel-breakdown-list .small,
+    .revenue-headline > span,
+    .chart-footer,
+    .donut-center > small,
+    .on-duty-list > div > div > span,
+    .transaction-reference > small,
+    .stacked-cell > small,
+    .person small,
+    .topbar-date,
+    .profile-trigger small,
+    .inventory-tank-footer,
+    .app-footer
+  ) {
+  color: #85917f;
+}
+body
+  :is(
+    .fuel-breakdown-list strong,
+    .fuel-breakdown-list .fuel-label,
+    .payment-legend strong,
+    .on-duty-list strong,
+    .person strong,
+    td strong,
+    td .font-medium,
+    .detail-list dd,
+    .assignment-list > div > span,
+    .comment-list > div > div,
+    .announcement-message,
+    .announcement-author,
+    .employee-shift > div > strong,
+    .employee-task-list strong,
+    .employee-sale-row strong,
+    .employee-announcement strong,
+    .search-results strong
+  ) {
+  color: #53694b;
+}
+body
+  :is(
+    td,
+    .detail-list dt,
+    .plain-checklist li,
+    .detail-timeline > div,
+    .comment-list p,
+    .profile-summary .muted,
+    .profile-security-note,
+    .settings-layout aside p,
+    .snapshot,
+    .audit-action,
+    .search-results p,
+    .employee-shift p,
+    .employee-task-list small,
+    .employee-sale-row,
+    .employee-announcement p,
+    .employee-announcement small,
+    .employee-day-note
+  ) {
+  color: #7d8e70;
+}
+body th {
+  color: #75846c;
+}
+body .section-link {
+  color: #277b54;
+}
+body .form-field > label {
+  color: #647756;
+}
+body .input {
+  color: #435a37;
+}
+body .input::placeholder {
+  color: #9baa90;
+}
+body
+  :is(
+    .multi-option,
+    .upload-label,
+    .dropdown-item,
+    .dropdown-label,
+    .notification-heading > strong,
+    .notification-item > div > strong,
+    .notification-item p,
+    .notification-item small
+  ) {
+  color: #7a9068;
+}
+body .multi-option.selected {
+  color: #4f7a35;
+}
+body .badge-neutral {
+  color: #6c7963;
+}
+body .badge-green {
+  color: #267a51;
+}
+body .badge-amber {
+  color: #9c7827;
+}
+body .badge-red {
+  color: #a75146;
+}
+body .badge-blue {
+  color: #477795;
+}
+body :is(.notice, .notice > div > strong) {
+  color: #6d8559;
+}
+body :is(.notice-warning, .notice-warning > div > strong) {
+  color: #967b39;
+}
+body :is(.notice-success, .notice-success > div > strong) {
+  color: #548244;
+}
+body :is(.empty-state h3, .empty-state p) {
+  color: #7c906d;
+}
+body :is(.toast-title, .toast .small, .toast > button) {
+  color: #65884b;
+}
+body .toast-error :is(.toast-title, .small) {
+  color: #b0795d;
+}
+body
+  :is(
+    .sale-help-card > h3,
+    .sale-help-card > p,
+    .sale-step > div,
+    .sale-step small,
+    .sale-review-total
+  ) {
+  color: #7b9864;
+}
+body
+  :is(
+    .quick-action strong,
+    .quick-action small,
+    .employee-status-person h2,
+    .employee-status-person p,
+    .employee-status-person .eyebrow,
+    .employee-stats .muted,
+    .employee-bottom-nav a
+  ) {
+  color: #78965f;
+}
+body .employee-bottom-nav a.active {
+  color: #287b51;
+}
+body
+  :is(.auth-form h1, .auth-form .form-field > label, .auth-form .input, .auth-mobile-brand .brand) {
+  color: #5b7845;
+}
+body
+  :is(
+    .auth-form > .muted,
+    .auth-help,
+    .auth-secure,
+    .auth-main > footer,
+    .auth-form .checkbox-label,
+    .password-card > .muted
+  ) {
+  color: #8ba176 !important;
+}
+body .auth-form .input::placeholder {
+  color: #a2b58e;
+}
+body .settings-security h3 {
+  color: #7c9a62;
+}
+body .metric-select {
+  width: 112px;
+  height: 31px;
+  font-size: 10px;
+  border-color: #e4e9dd;
+  color: #6f8460;
+  padding-left: 9px;
+}
+body .handover-form-body {
+  margin-top: 22px;
+}
+body .mini-stats .card > span,
+body .stat-heading {
+  font-size: 12px;
+}
+body .stat-change {
+  font-size: 10px;
+}
+body .stat-change > span {
+  font-size: 9px;
+}
+body .stat-team-link {
+  font-size: 10px;
+}
+body .card-title {
+  font-size: 14px;
+}
+body .card-header .muted {
+  font-size: 11px;
+}
+body .table-compact td {
+  font-size: 11px;
+}
+body .table-compact th,
+body .table-compact .badge {
+  font-size: 9px;
+}
+body .table-compact .fuel-label {
+  font-size: 10px;
+}
+body td {
+  font-size: 11px;
+}
+body th {
+  font-size: 10px;
+}
+body .person strong {
+  font-size: 11px;
+}
+body .person small,
+body .stacked-cell > small {
+  font-size: 10px;
+}
+body .tank-number > span {
+  font-size: 9px;
+}
+body .tank-foot {
+  font-size: 9px;
+}
+body .tank-card .badge {
+  font-size: 8px;
+}
+body .fuel-breakdown-list .small {
+  font-size: 9px;
+}
+body .section-link {
+  font-size: 11px;
+}
+@media (max-width: 1240px) {
+  body .stat-change > span {
+    display: none;
+  }
+  body .stat-team-link {
+    font-size: 8px;
+  }
+  body .tank-number > span {
+    font-size: 8px;
+  }
+  body .section-link {
+    font-size: 10px;
+  }
+}
+@media (max-width: 640px) {
+  body .stat-heading {
+    font-size: 11px;
+  }
+  body .mini-stats .card > span {
+    font-size: 9px;
+  }
+  body .stat-change > span {
+    display: inline;
+    font-size: 7px;
+  }
+  body .stat-team-link {
+    font-size: 8px;
+  }
+  body .section-link {
+    font-size: 9px;
+  }
+  body .metric-select {
+    width: 110px;
+    font-size: 10px;
+  }
+  body .tank-number > span {
+    font-size: 10px;
+  }
+  body .table-compact td {
+    font-size: 10px;
+  }
+}

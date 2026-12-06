@@ -1,0 +1,581 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  EMPLOYEE
+}
+enum ShiftStatus {
+  SCHEDULED
+  ACTIVE
+  HANDOVER_PENDING
+  COMPLETED
+  CANCELLED
+}
+enum PaymentMethod {
+  CASH
+  CARD
+  CREDIT
+  OTHER
+}
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  OVERDUE
+}
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+enum HandoverStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+}
+enum IncidentStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Station {
+  id String @id @default(cuid())
+  name String
+  address String @default("")
+  country String @default("Morocco")
+  currency String @default("MAD")
+  timezone String @default("Africa/Casablanca")
+  lateGraceMinutes Int @default(10)
+  dailyWorkMinutes Int @default(480)
+  cashDiscrepancyThresholdMinor Int @default(1000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users User[]
+  employees Employee[]
+  fuelTypes FuelType[]
+  tanks FuelTank[]
+  shifts Shift[]
+  tasks Task[]
+  taskTemplates TaskTemplate[]
+  incidents Incident[]
+  expenses Expense[]
+  announcements Announcement[]
+  auditLogs AuditLog[]
+  settings AppSetting[]
+}
+
+model User {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  username String @unique
+  email String? @unique
+  fullName String
+  passwordHash String
+  role Role @default(EMPLOYEE)
+  isActive Boolean @default(true)
+  mustChangePassword Boolean @default(true)
+  sessionVersion Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  employee Employee?
+  notifications Notification[]
+  auditLogs AuditLog[]
+  announcements Announcement[]
+  acknowledgements AnnouncementAcknowledgement[]
+  fuelPriceChanges FuelPriceHistory[]
+  recordedDeliveries FuelDelivery[]
+  recordedMeasurements InventoryMeasurement[]
+  recordedAdjustments InventoryAdjustment[]
+  recordedWithdrawals CashMovement[]
+  saleReversals SaleReversal[]
+  createdTasks Task[]
+  reviewedAttendanceRequests AttendanceRequest[]
+  expenseApprovals ExpenseApproval[]
+  @@index([stationId, role])
+}
+
+model Employee {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  employeeCode String
+  phone String?
+  position String @default("Station attendant")
+  startDate DateTime @default(now())
+  notes String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  assignments ShiftAssignment[]
+  responsibleShifts Shift[] @relation("ShiftResponsible")
+  attendances Attendance[]
+  requests AttendanceRequest[]
+  sales Sale[]
+  taskAssignments TaskAssignment[]
+  completions TaskCompletion[]
+  outgoingHandovers Handover[] @relation("OutgoingEmployee")
+  incomingHandovers Handover[] @relation("IncomingEmployee")
+  confirmations HandoverConfirmation[]
+  incidents Incident[] @relation("IncidentReporter")
+  assignedIncidents Incident[] @relation("IncidentAssignee")
+  incidentComments IncidentComment[]
+  expenses Expense[]
+  @@unique([stationId, employeeCode])
+}
+
+model FuelType {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  name String
+  color String @default("#14b8a6")
+  currentPriceTenThousandths Int
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  priceHistory FuelPriceHistory[]
+  tanks FuelTank[]
+  sales Sale[]
+  @@unique([stationId, name])
+}
+model FuelPriceHistory {
+  id String @id @default(cuid())
+  fuelTypeId String
+  fuelType FuelType @relation(fields: [fuelTypeId], references: [id], onDelete: Restrict)
+  priceTenThousandths Int
+  changedById String
+  changedBy User @relation(fields: [changedById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@index([fuelTypeId, createdAt])
+}
+model FuelTank {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  fuelTypeId String
+  fuelType FuelType @relation(fields: [fuelTypeId], references: [id], onDelete: Restrict)
+  name String
+  capacityMl Int
+  openingStockMl Int
+  minimumStockMl Int
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deliveries FuelDelivery[]
+  measurements InventoryMeasurement[]
+  adjustments InventoryAdjustment[]
+  sales Sale[]
+  @@unique([stationId, name])
+}
+model FuelDelivery {
+  id String @id @default(cuid())
+  tankId String
+  tank FuelTank @relation(fields: [tankId], references: [id], onDelete: Restrict)
+  supplier String
+  volumeMl Int
+  costMinor Int
+  deliveredAt DateTime
+  recordedById String
+  recordedBy User @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  notes String @default("")
+  createdAt DateTime @default(now())
+  @@index([tankId, deliveredAt])
+}
+model InventoryMeasurement {
+  id String @id @default(cuid())
+  tankId String
+  tank FuelTank @relation(fields: [tankId], references: [id], onDelete: Restrict)
+  actualStockMl Int
+  theoreticalStockMl Int
+  discrepancyMl Int
+  measuredAt DateTime
+  recordedById String
+  recordedBy User @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  notes String @default("")
+  createdAt DateTime @default(now())
+  @@index([tankId, measuredAt])
+}
+model InventoryAdjustment {
+  id String @id @default(cuid())
+  tankId String
+  tank FuelTank @relation(fields: [tankId], references: [id], onDelete: Restrict)
+  volumeMl Int
+  reason String
+  recordedById String
+  recordedBy User @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+}
+
+model Shift {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  name String
+  startsAt DateTime
+  endsAt DateTime
+  status ShiftStatus @default(SCHEDULED)
+  responsibleEmployeeId String?
+  responsibleEmployee Employee? @relation("ShiftResponsible", fields: [responsibleEmployeeId], references: [id], onDelete: Restrict)
+  openedAt DateTime?
+  closedAt DateTime?
+  openingCashMinor Int @default(0)
+  actualCashMinor Int?
+  expectedCashMinor Int?
+  discrepancyMinor Int?
+  discrepancyExplanation String?
+  notes String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  assignments ShiftAssignment[]
+  attendances Attendance[]
+  sales Sale[]
+  tasks Task[]
+  expenses Expense[]
+  incidents Incident[]
+  handovers Handover[]
+  cashMovements CashMovement[]
+  cashRefunds SaleReversal[]
+  @@index([stationId, startsAt, status])
+}
+model ShiftAssignment {
+  id String @id @default(cuid())
+  shiftId String
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@unique([shiftId, employeeId])
+}
+model CashMovement {
+  id String @id @default(cuid())
+  shiftId String
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  amountMinor Int
+  reason String
+  recordedById String
+  recordedBy User @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+}
+
+model Attendance {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  shiftId String?
+  shift Shift? @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  clockIn DateTime
+  clockOut DateTime?
+  workMinutes Int @default(0)
+  breakMinutes Int @default(0)
+  overtimeMinutes Int @default(0)
+  isLate Boolean @default(false)
+  correctionReason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  breaks Break[]
+  @@index([employeeId, clockIn])
+}
+model Break {
+  id String @id @default(cuid())
+  attendanceId String
+  attendance Attendance @relation(fields: [attendanceId], references: [id], onDelete: Restrict)
+  startsAt DateTime
+  endsAt DateTime?
+}
+model AttendanceRequest {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  type String
+  startsAt DateTime
+  endsAt DateTime
+  reason String
+  status ApprovalStatus @default(PENDING)
+  reviewedById String?
+  reviewedBy User? @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+  reviewNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Sale {
+  id String @id @default(cuid())
+  reference String @unique
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  shiftId String?
+  shift Shift? @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  fuelTypeId String
+  fuelType FuelType @relation(fields: [fuelTypeId], references: [id], onDelete: Restrict)
+  tankId String
+  tank FuelTank @relation(fields: [tankId], references: [id], onDelete: Restrict)
+  volumeMl Int
+  unitPriceTenThousandths Int
+  totalMinor Int
+  paymentMethod PaymentMethod
+  occurredAt DateTime
+  customer String?
+  notes String @default("")
+  createdAt DateTime @default(now())
+  reversal SaleReversal?
+  @@index([shiftId, occurredAt])
+  @@index([fuelTypeId, occurredAt])
+  @@index([employeeId, occurredAt])
+}
+model SaleReversal {
+  id String @id @default(cuid())
+  saleId String @unique
+  sale Sale @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  reason String
+  reversedById String
+  reversedBy User @relation(fields: [reversedById], references: [id], onDelete: Restrict)
+  refundFromShiftId String?
+  refundFromShift Shift? @relation(fields: [refundFromShiftId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+}
+
+model Task {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  title String
+  instructions String @default("")
+  priority Priority @default(MEDIUM)
+  status TaskStatus @default(TODO)
+  dueAt DateTime?
+  shiftId String?
+  shift Shift? @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  templateId String?
+  template TaskTemplate? @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  checklistJson String @default("[]")
+  referenceImage String?
+  createdById String
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  assignments TaskAssignment[]
+  completions TaskCompletion[]
+  @@index([stationId, status, dueAt])
+}
+model TaskAssignment {
+  id String @id @default(cuid())
+  taskId String
+  task Task @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  status TaskStatus @default(TODO)
+  comment String @default("")
+  checklistJson String @default("[]")
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  @@unique([taskId, employeeId])
+}
+model TaskTemplate {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  name String
+  instructions String @default("")
+  checklistJson String @default("[]")
+  recurrence String @default("MANUAL")
+  isActive Boolean @default(true)
+  lastGeneratedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tasks Task[]
+}
+model TaskCompletion {
+  id String @id @default(cuid())
+  taskId String
+  task Task @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  notes String @default("")
+  checklistJson String @default("[]")
+  evidenceImage String?
+  completedAt DateTime @default(now())
+  @@unique([taskId, employeeId])
+}
+
+model Handover {
+  id String @id @default(cuid())
+  shiftId String
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  outgoingEmployeeId String
+  outgoingEmployee Employee @relation("OutgoingEmployee", fields: [outgoingEmployeeId], references: [id], onDelete: Restrict)
+  incomingEmployeeId String
+  incomingEmployee Employee @relation("IncomingEmployee", fields: [incomingEmployeeId], references: [id], onDelete: Restrict)
+  status HandoverStatus @default(PENDING)
+  cashMinor Int
+  notes String
+  pendingTasks String @default("")
+  unresolvedIssues String @default("")
+  equipmentProblems String @default("")
+  submittedAt DateTime @default(now())
+  acceptedAt DateTime?
+  updatedAt DateTime @updatedAt
+  confirmations HandoverConfirmation[]
+  @@index([shiftId, status])
+}
+model HandoverConfirmation {
+  id String @id @default(cuid())
+  handoverId String
+  handover Handover @relation(fields: [handoverId], references: [id], onDelete: Restrict)
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  accepted Boolean
+  cashMinor Int
+  notes String @default("")
+  confirmedAt DateTime @default(now())
+  @@unique([handoverId, employeeId])
+}
+
+model Incident {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  employeeId String
+  employee Employee @relation("IncidentReporter", fields: [employeeId], references: [id], onDelete: Restrict)
+  assignedEmployeeId String?
+  assignedEmployee Employee? @relation("IncidentAssignee", fields: [assignedEmployeeId], references: [id], onDelete: Restrict)
+  shiftId String?
+  shift Shift? @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  category String
+  title String
+  description String
+  priority Priority @default(MEDIUM)
+  status IncidentStatus @default(OPEN)
+  occurredAt DateTime
+  image String?
+  resolution String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  comments IncidentComment[]
+  @@index([stationId, status])
+}
+model IncidentComment {
+  id String @id @default(cuid())
+  incidentId String
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  comment String
+  createdAt DateTime @default(now())
+}
+
+model Expense {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  shiftId String?
+  shift Shift? @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  category String
+  description String
+  amountMinor Int
+  paymentMethod PaymentMethod
+  paidFromTill Boolean @default(false)
+  spentAt DateTime
+  receiptImage String?
+  status ApprovalStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  approval ExpenseApproval?
+  @@index([stationId, status, spentAt])
+}
+model ExpenseApproval {
+  id String @id @default(cuid())
+  expenseId String @unique
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Restrict)
+  reviewedById String
+  reviewedBy User @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+  status ApprovalStatus
+  reason String @default("")
+  reviewedAt DateTime @default(now())
+}
+
+model Announcement {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  title String
+  message String
+  important Boolean @default(false)
+  targetRole Role?
+  targetUserIdsJson String @default("[]")
+  createdAt DateTime @default(now())
+  acknowledgements AnnouncementAcknowledgement[]
+}
+model AnnouncementAcknowledgement {
+  id String @id @default(cuid())
+  announcementId String
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Restrict)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  acknowledgedAt DateTime @default(now())
+  @@unique([announcementId, userId])
+}
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  title String
+  message String
+  link String @default("/")
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, readAt, createdAt])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Restrict)
+  action String
+  entityType String
+  entityId String
+  previousValues String?
+  newValues String?
+  reason String?
+  createdAt DateTime @default(now())
+  @@index([stationId, createdAt])
+}
+model AppSetting {
+  id String @id @default(cuid())
+  stationId String
+  station Station @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  key String
+  value String
+  updatedAt DateTime @updatedAt
+  @@unique([stationId, key])
+}
+model Session {
+  id String @id
+  data String
+  expiresAt DateTime
+  @@index([expiresAt])
+}
